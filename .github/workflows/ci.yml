@@ -1,0 +1,48 @@
+name: auth-mfe-ci
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_AUTH_API_URL: http://localhost:3001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+      - run: docker build -t chave-mfe-auth:${{ github.sha }} .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chave-mfe-auth-dist
+          path: dist
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: test-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: chave-mfe-auth-dist
+          path: release/chave-mfe-auth
+      - run: zip -r chave-mfe-auth-release.zip release/chave-mfe-auth
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: chave-mfe-auth-release.zip
