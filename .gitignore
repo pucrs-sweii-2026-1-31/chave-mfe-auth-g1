@@ -1,12 +1,6 @@
-# Dependencies
-node_modules/
-
-# Build output
-dist/
-
-# Environment
+dist
+node_modules
 .env
-
-# Logs
-*.log
-npm-debug.log*
+.DS_Store
+coverage
+tsconfig.tsbuildinfo

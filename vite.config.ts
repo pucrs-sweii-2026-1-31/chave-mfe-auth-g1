@@ -8,23 +8,28 @@ export default defineConfig({
     federation({
       name: "mfe_auth",
       filename: "remoteEntry.js",
-      // Componentes expostos para o Shell consumir
       exposes: {
-        "./LoginPage": "./src/pages/LoginPage",
+        "./AuthApp": "./src/remote/AuthApp.tsx",
+        "./LoginPage": "./src/pages/LoginPage.tsx",
       },
-      shared: ["react", "react-dom"],
+      shared: ["react", "react-dom", "react-router-dom"],
     }),
   ],
+  server: {
+    host: true,
+    port: 4001,
+  },
+  preview: {
+    host: true,
+    port: 4001,
+  },
   build: {
     target: "esnext",
     minify: false,
+    cssCodeSplit: false,
   },
-  server: {
-    port: 4001,
-    host: true,
-  },
-  preview: {
-    port: 4001,
-    host: true,
+  test: {
+    environment: "jsdom",
+    setupFiles: "./src/test/setup.ts",
   },
 });
