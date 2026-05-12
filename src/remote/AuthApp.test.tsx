@@ -9,8 +9,7 @@ import AuthApp from "./AuthApp";
 const testUser = {
   id: "user-1",
   email: "maria@example.com",
-  firstName: "Maria",
-  lastName: "Silva",
+  name: "Maria Silva",
   roles: ["user"],
   isActive: true,
   createdAt: "2026-05-06T00:00:00.000Z",
@@ -43,6 +42,13 @@ function jsonResponse(body: unknown, init?: ResponseInit) {
       ...init,
     }),
   );
+}
+
+function getJsonRequestBody(fetchMock: ReturnType<typeof vi.fn>, path: string) {
+  const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith(path));
+  const init = call?.[1] as RequestInit | undefined;
+
+  return JSON.parse(String(init?.body));
 }
 
 beforeEach(() => {
@@ -119,6 +125,11 @@ describe("AuthApp", () => {
         method: "POST",
       }),
     );
+    expect(getJsonRequestBody(fetchMock, "/auth/register")).toEqual({
+      email: "maria@example.com",
+      password: "Strong123",
+      name: "Maria Silva",
+    });
   });
 
   it("renders profile after startup refresh", async () => {
@@ -129,6 +140,35 @@ describe("AuthApp", () => {
     expect(await screen.findByRole("heading", { name: "Account" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("Maria")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Silva")).toBeInTheDocument();
+  });
+
+  it("updates profile through the backend name field", async () => {
+    const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith("/auth/refresh")) {
+        return jsonResponse(authResponse);
+      }
+
+      if (url.endsWith("/users/me")) {
+        return jsonResponse({
+          ...testUser,
+          name: "Maria Souza",
+        });
+      }
+
+      return Promise.reject(new Error(`Unexpected request: ${url}`));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderAuthApp("/profile");
+
+    await screen.findByRole("heading", { name: "Account" });
+    const lastNameInput = screen.getByRole("textbox", { name: /last name/i });
+    await userEvent.clear(lastNameInput);
+    await userEvent.type(lastNameInput, "Souza");
+    await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
+
+    expect(await screen.findByText("Profile updated")).toBeInTheDocument();
+    expect(getJsonRequestBody(fetchMock, "/users/me")).toEqual({ name: "Maria Souza" });
   });
 
   it("logs out and clears session state", async () => {

@@ -3,6 +3,7 @@ export type AuthRole = "admin" | "staff" | "user" | "gestor" | "participante" | 
 export type AuthUser = {
   id: string;
   email: string;
+  name?: string | null;
   firstName: string;
   lastName: string;
   roles: AuthRole[];
@@ -44,6 +45,15 @@ const API_BASE_URL = import.meta.env.VITE_AUTH_API_URL ?? "http://localhost:3001
 
 type RequestOptions = RequestInit & {
   accessToken?: string | null;
+};
+
+type ApiUser = Omit<AuthUser, "firstName" | "lastName"> & {
+  firstName?: string;
+  lastName?: string;
+};
+
+type ApiAuthResponse = Omit<AuthResponse, "user"> & {
+  user: ApiUser;
 };
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -88,24 +98,59 @@ async function extractErrorMessage(response: Response): Promise<string> {
   }
 }
 
+function joinName(firstName: string, lastName: string): string {
+  return [firstName, lastName].map((part) => part.trim()).filter(Boolean).join(" ");
+}
+
+function splitName(name?: string | null): Pick<AuthUser, "firstName" | "lastName"> {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  const [firstName = "", ...rest] = parts;
+
+  return {
+    firstName,
+    lastName: rest.join(" "),
+  };
+}
+
+function normalizeUser(user: ApiUser): AuthUser {
+  const nameParts = splitName(user.name);
+
+  return {
+    ...user,
+    firstName: user.firstName ?? nameParts.firstName,
+    lastName: user.lastName ?? nameParts.lastName,
+  };
+}
+
+function normalizeAuthResponse(response: ApiAuthResponse): AuthResponse {
+  return {
+    ...response,
+    user: normalizeUser(response.user),
+  };
+}
+
 export function register(payload: RegisterPayload): Promise<AuthResponse> {
-  return request<AuthResponse>("/auth/register", {
+  return request<ApiAuthResponse>("/auth/register", {
     method: "POST",
-    body: JSON.stringify(payload),
-  });
+    body: JSON.stringify({
+      email: payload.email,
+      password: payload.password,
+      name: joinName(payload.firstName, payload.lastName),
+    }),
+  }).then(normalizeAuthResponse);
 }
 
 export function login(payload: LoginPayload): Promise<AuthResponse> {
-  return request<AuthResponse>("/auth/login", {
+  return request<ApiAuthResponse>("/auth/login", {
     method: "POST",
     body: JSON.stringify(payload),
-  });
+  }).then(normalizeAuthResponse);
 }
 
 export function refreshSession(): Promise<AuthResponse> {
-  return request<AuthResponse>("/auth/refresh", {
+  return request<ApiAuthResponse>("/auth/refresh", {
     method: "POST",
-  });
+  }).then(normalizeAuthResponse);
 }
 
 export function logout(accessToken: string | null): Promise<void> {
@@ -116,10 +161,10 @@ export function logout(accessToken: string | null): Promise<void> {
 }
 
 export function getCurrentUser(accessToken: string): Promise<AuthUser> {
-  return request<AuthUser>("/auth/me", {
+  return request<ApiUser>("/auth/me", {
     method: "GET",
     accessToken,
-  });
+  }).then(normalizeUser);
 }
 
 export function forgotPassword(email: string): Promise<MessageResponse> {
@@ -152,9 +197,9 @@ export function updateProfile(
   accessToken: string,
   payload: UpdateProfilePayload,
 ): Promise<AuthUser> {
-  return request<AuthUser>("/users/me", {
+  return request<ApiUser>("/users/me", {
     method: "PATCH",
     accessToken,
-    body: JSON.stringify(payload),
-  });
+    body: JSON.stringify({ name: joinName(payload.firstName, payload.lastName) }),
+  }).then(normalizeUser);
 }
