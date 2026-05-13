@@ -36,7 +36,7 @@ export default function ResetPasswordPage() {
       setMessage(response.message);
       setNewPassword("");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Password reset failed");
+      setError(requestError instanceof Error ? requestError.message : "Não foi possível redefinir a senha.");
     } finally {
       setLoading(false);
     }
@@ -44,11 +44,11 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthLayout
-      title="Set new password"
-      subtitle="Paste your reset token and choose a new password."
+      title="Definir nova senha"
+      subtitle="Cole o token de redefinição e escolha uma nova senha."
       footer={
         <Typography>
-          Ready? <AuthLink to="/login">Sign in</AuthLink>
+          Tudo pronto? <AuthLink to="/login">Entrar</AuthLink>
         </Typography>
       }
     >
@@ -57,8 +57,8 @@ export default function ResetPasswordPage() {
         {message ? <Alert severity="success">{message}</Alert> : null}
         <TextField
           error={submitted && !isNonEmpty(token)}
-          helperText={submitted && !isNonEmpty(token) ? "Enter the reset token." : undefined}
-          label="Reset token"
+          helperText={submitted && !isNonEmpty(token) ? "Informe o token de redefinição." : undefined}
+          label="Token de redefinição"
           onChange={(event) => setToken(event.target.value)}
           required
           value={token}
@@ -67,7 +67,7 @@ export default function ResetPasswordPage() {
           autoComplete="new-password"
           error={submitted && Boolean(passwordError)}
           helperText={submitted ? passwordError : undefined}
-          label="New password"
+          label="Nova senha"
           onChange={(event) => setNewPassword(event.target.value)}
           required
           value={newPassword}
@@ -78,7 +78,7 @@ export default function ResetPasswordPage() {
           type="submit"
           variant="contained"
         >
-          {loading ? "Updating password" : "Update password"}
+          {loading ? "Atualizando senha" : "Atualizar senha"}
         </Button>
       </Stack>
     </AuthLayout>

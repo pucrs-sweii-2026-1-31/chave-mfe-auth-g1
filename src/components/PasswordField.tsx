@@ -14,9 +14,9 @@ export function PasswordField(props: TextFieldProps) {
         ...props.InputProps,
         endAdornment: (
           <InputAdornment position="end">
-            <Tooltip title={visible ? "Hide password" : "Show password"}>
+            <Tooltip title={visible ? "Ocultar senha" : "Mostrar senha"}>
               <IconButton
-                aria-label={visible ? "Hide password" : "Show password"}
+                aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
                 edge="end"
                 onClick={() => setVisible((current) => !current)}
               >

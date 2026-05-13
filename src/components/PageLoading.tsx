@@ -7,8 +7,8 @@ export function PageLoading() {
       sx={{ display: "grid", minHeight: "100vh", placeItems: "center", p: 3 }}
     >
       <Box sx={{ display: "grid", justifyItems: "center", gap: 2 }}>
-        <CircularProgress aria-label="Loading" />
-        <Typography color="text.secondary">Loading</Typography>
+        <CircularProgress aria-label="Carregando" />
+        <Typography color="text.secondary">Carregando</Typography>
       </Box>
     </Box>
   );

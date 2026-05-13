@@ -15,7 +15,7 @@ export function passwordHelpText(password: string): string | undefined {
     return undefined;
   }
 
-  return "Use at least 8 characters with uppercase, lowercase, and a number.";
+  return "Use pelo menos 8 caracteres com letra maiúscula, minúscula e número.";
 }
 
 export function emailHelpText(email: string): string | undefined {
@@ -23,5 +23,5 @@ export function emailHelpText(email: string): string | undefined {
     return undefined;
   }
 
-  return "Enter a valid email address.";
+  return "Informe um e-mail válido.";
 }

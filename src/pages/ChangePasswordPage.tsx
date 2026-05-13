@@ -26,7 +26,7 @@ export default function ChangePasswordPage() {
     setSubmitted(true);
 
     if (!auth.accessToken) {
-      setError("Authentication required");
+      setError("Autenticação obrigatória.");
       return;
     }
 
@@ -45,7 +45,7 @@ export default function ChangePasswordPage() {
       setNewPassword("");
       setSubmitted(false);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Password change failed");
+      setError(requestError instanceof Error ? requestError.message : "Não foi possível alterar a senha.");
     } finally {
       setLoading(false);
     }
@@ -53,12 +53,12 @@ export default function ChangePasswordPage() {
 
   return (
     <AuthLayout
-      title="Change password"
-      subtitle="Update the password for this account."
+      title="Alterar senha"
+      subtitle="Atualize a senha desta conta."
       footer={
         <Typography>
           <Button component={RouterLink} to="/profile" variant="text">
-            Back to account
+            Voltar para a conta
           </Button>
         </Typography>
       }
@@ -69,8 +69,8 @@ export default function ChangePasswordPage() {
         <PasswordField
           autoComplete="current-password"
           error={submitted && !currentPassword}
-          helperText={submitted && !currentPassword ? "Enter your current password." : undefined}
-          label="Current password"
+          helperText={submitted && !currentPassword ? "Informe sua senha atual." : undefined}
+          label="Senha atual"
           onChange={(event) => setCurrentPassword(event.target.value)}
           required
           value={currentPassword}
@@ -79,7 +79,7 @@ export default function ChangePasswordPage() {
           autoComplete="new-password"
           error={submitted && Boolean(passwordError)}
           helperText={submitted ? passwordError : undefined}
-          label="New password"
+          label="Nova senha"
           onChange={(event) => setNewPassword(event.target.value)}
           required
           value={newPassword}
@@ -90,11 +90,11 @@ export default function ChangePasswordPage() {
           type="submit"
           variant="contained"
         >
-          {loading ? "Changing password" : "Change password"}
+          {loading ? "Alterando senha" : "Alterar senha"}
         </Button>
         {message ? (
           <Button onClick={() => navigate("/profile")} variant="outlined">
-            Return to account
+            Retornar para a conta
           </Button>
         ) : null}
       </Stack>

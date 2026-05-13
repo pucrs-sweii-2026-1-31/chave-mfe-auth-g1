@@ -10,7 +10,7 @@ describe("validation helpers", () => {
   it("validates email format", () => {
     expect(isValidEmail("maria@example.com")).toBe(true);
     expect(isValidEmail("maria")).toBe(false);
-    expect(emailHelpText("maria")).toBe("Enter a valid email address.");
+    expect(emailHelpText("maria")).toBe("Informe um e-mail válido.");
   });
 
   it("requires strong passwords", () => {
@@ -18,6 +18,6 @@ describe("validation helpers", () => {
     expect(isStrongPassword("longpassword")).toBe(false);
     expect(isStrongPassword("Longpassword")).toBe(false);
     expect(isStrongPassword("Longpassword1")).toBe(true);
-    expect(passwordHelpText("weak")).toContain("8 characters");
+    expect(passwordHelpText("weak")).toContain("8 caracteres");
   });
 });

@@ -12,8 +12,8 @@ export function ProtectedRoute({ children }: { children: JSX.Element }) {
         aria-live="polite"
         sx={{ display: "grid", minHeight: "60vh", placeItems: "center", gap: 2 }}
       >
-        <CircularProgress aria-label="Loading session" />
-        <Typography color="text.secondary">Checking your session</Typography>
+        <CircularProgress aria-label="Carregando sessão" />
+        <Typography color="text.secondary">Verificando sua sessão</Typography>
       </Box>
     );
   }

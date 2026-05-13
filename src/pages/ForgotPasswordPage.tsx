@@ -30,10 +30,14 @@ export default function ForgotPasswordPage() {
 
     try {
       const response = await forgotPassword(email.trim());
-      setMessage(response.message);
+      setMessage("Se esta conta existir, um link de redefinição foi gerado.");
       setResetUrl(response.resetUrl ?? null);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Password reset request failed");
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Não foi possível solicitar a redefinição de senha.",
+      );
     } finally {
       setLoading(false);
     }
@@ -41,11 +45,11 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      title="Reset access"
-      subtitle="Enter your email and we will start the password reset flow."
+      title="Redefinir acesso"
+      subtitle="Informe seu e-mail para iniciar a redefinição de senha."
       footer={
         <Typography>
-          Remembered it? <AuthLink to="/login">Sign in</AuthLink>
+          Lembrou a senha? <AuthLink to="/login">Entrar</AuthLink>
         </Typography>
       }
     >
@@ -57,7 +61,7 @@ export default function ForgotPasswordPage() {
           autoComplete="email"
           error={submitted && Boolean(emailError)}
           helperText={submitted ? emailError : undefined}
-          label="Email"
+          label="E-mail"
           onChange={(event) => setEmail(event.target.value)}
           required
           type="email"
@@ -69,7 +73,7 @@ export default function ForgotPasswordPage() {
           type="submit"
           variant="contained"
         >
-          {loading ? "Sending link" : "Send reset link"}
+          {loading ? "Enviando link" : "Enviar link"}
         </Button>
       </Stack>
     </AuthLayout>

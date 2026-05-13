@@ -175,10 +175,10 @@ export function forgotPassword(email: string): Promise<MessageResponse> {
 }
 
 export function resetPassword(token: string, newPassword: string): Promise<MessageResponse> {
-  return request<MessageResponse>("/auth/reset-password", {
+  return request<unknown>("/auth/reset-password", {
     method: "POST",
     body: JSON.stringify({ token, newPassword }),
-  });
+  }).then(() => ({ message: "Senha redefinida com sucesso." }));
 }
 
 export function changePassword(
@@ -186,11 +186,11 @@ export function changePassword(
   currentPassword: string,
   newPassword: string,
 ): Promise<MessageResponse> {
-  return request<MessageResponse>("/auth/change-password", {
+  return request<unknown>("/auth/change-password", {
     method: "POST",
     accessToken,
     body: JSON.stringify({ currentPassword, newPassword }),
-  });
+  }).then(() => ({ message: "Senha alterada com sucesso." }));
 }
 
 export function updateProfile(

@@ -42,7 +42,7 @@ export default function LoginPage() {
       const state = location.state as LocationState | null;
       navigate(state?.from?.pathname ?? "/profile", { replace: true });
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Login failed");
+      setError(requestError instanceof Error ? requestError.message : "Não foi possível entrar.");
     } finally {
       setLoading(false);
     }
@@ -50,15 +50,15 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
-      title="Sign in"
-      subtitle="Use your Chave account to continue."
+      title="Entrar"
+      subtitle="Use sua conta Chave para continuar."
       footer={
         <Stack spacing={1}>
           <Typography>
-            New account? <AuthLink to="/register">Create one</AuthLink>
+            Ainda não tem conta? <AuthLink to="/register">Criar uma</AuthLink>
           </Typography>
           <Typography>
-            <AuthLink to="/forgot-password">Forgot your password?</AuthLink>
+            <AuthLink to="/forgot-password">Esqueceu sua senha?</AuthLink>
           </Typography>
         </Stack>
       }
@@ -69,7 +69,7 @@ export default function LoginPage() {
           autoComplete="email"
           error={submitted && Boolean(emailError)}
           helperText={submitted ? emailError : undefined}
-          label="Email"
+          label="E-mail"
           name="email"
           onChange={(event) => setEmail(event.target.value)}
           required
@@ -79,8 +79,8 @@ export default function LoginPage() {
         <PasswordField
           autoComplete="current-password"
           error={submitted && !password}
-          helperText={submitted && !password ? "Enter your password." : undefined}
-          label="Password"
+          helperText={submitted && !password ? "Informe sua senha." : undefined}
+          label="Senha"
           name="password"
           onChange={(event) => setPassword(event.target.value)}
           required
@@ -92,7 +92,7 @@ export default function LoginPage() {
           type="submit"
           variant="contained"
         >
-          {loading ? "Signing in" : "Sign in"}
+          {loading ? "Entrando" : "Entrar"}
         </Button>
       </Stack>
     </AuthLayout>

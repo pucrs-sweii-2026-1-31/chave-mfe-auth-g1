@@ -48,7 +48,7 @@ export default function RegisterPage() {
       });
       navigate("/profile", { replace: true });
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Registration failed");
+      setError(requestError instanceof Error ? requestError.message : "Não foi possível criar a conta.");
     } finally {
       setLoading(false);
     }
@@ -56,11 +56,11 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Create account"
-      subtitle="Register with your name, email, and a secure password."
+      title="Criar conta"
+      subtitle="Cadastre seu nome, e-mail e uma senha segura."
       footer={
         <Typography>
-          Already registered? <AuthLink to="/login">Sign in</AuthLink>
+          Já tem cadastro? <AuthLink to="/login">Entrar</AuthLink>
         </Typography>
       }
     >
@@ -69,8 +69,8 @@ export default function RegisterPage() {
         <TextField
           autoComplete="given-name"
           error={submitted && !isNonEmpty(form.firstName)}
-          helperText={submitted && !isNonEmpty(form.firstName) ? "Enter your first name." : undefined}
-          label="First name"
+          helperText={submitted && !isNonEmpty(form.firstName) ? "Informe seu nome." : undefined}
+          label="Nome"
           onChange={(event) => setForm((current) => ({ ...current, firstName: event.target.value }))}
           required
           value={form.firstName}
@@ -78,8 +78,8 @@ export default function RegisterPage() {
         <TextField
           autoComplete="family-name"
           error={submitted && !isNonEmpty(form.lastName)}
-          helperText={submitted && !isNonEmpty(form.lastName) ? "Enter your last name." : undefined}
-          label="Last name"
+          helperText={submitted && !isNonEmpty(form.lastName) ? "Informe seu sobrenome." : undefined}
+          label="Sobrenome"
           onChange={(event) => setForm((current) => ({ ...current, lastName: event.target.value }))}
           required
           value={form.lastName}
@@ -88,7 +88,7 @@ export default function RegisterPage() {
           autoComplete="email"
           error={submitted && Boolean(emailError)}
           helperText={submitted ? emailError : undefined}
-          label="Email"
+          label="E-mail"
           onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
           required
           type="email"
@@ -98,7 +98,7 @@ export default function RegisterPage() {
           autoComplete="new-password"
           error={submitted && Boolean(passwordError)}
           helperText={submitted ? passwordError : undefined}
-          label="Password"
+          label="Senha"
           onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
           required
           value={form.password}
@@ -109,7 +109,7 @@ export default function RegisterPage() {
           type="submit"
           variant="contained"
         >
-          {loading ? "Creating account" : "Create account"}
+          {loading ? "Criando conta" : "Criar conta"}
         </Button>
       </Stack>
     </AuthLayout>

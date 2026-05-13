@@ -45,9 +45,9 @@ export default function ProfilePage() {
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
       });
-      setMessage("Profile updated");
+      setMessage("Perfil atualizado.");
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Profile update failed");
+      setError(requestError instanceof Error ? requestError.message : "Não foi possível atualizar o perfil.");
     } finally {
       setSaving(false);
     }
@@ -80,7 +80,7 @@ export default function ProfilePage() {
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="space-between">
               <Box>
                 <Typography component="h1" variant="h4">
-                  Account
+                  Conta
                 </Typography>
                 <Typography color="text.secondary">{auth.user?.email}</Typography>
               </Box>
@@ -90,7 +90,7 @@ export default function ProfilePage() {
                 startIcon={<LogoutIcon />}
                 variant="outlined"
               >
-                {loggingOut ? "Signing out" : "Sign out"}
+                {loggingOut ? "Saindo" : "Sair"}
               </Button>
             </Stack>
 
@@ -106,8 +106,8 @@ export default function ProfilePage() {
               <TextField
                 autoComplete="given-name"
                 error={submitted && !isNonEmpty(form.firstName)}
-                helperText={submitted && !isNonEmpty(form.firstName) ? "Enter your first name." : undefined}
-                label="First name"
+                helperText={submitted && !isNonEmpty(form.firstName) ? "Informe seu nome." : undefined}
+                label="Nome"
                 onChange={(event) =>
                   setForm((current) => ({ ...current, firstName: event.target.value }))
                 }
@@ -117,8 +117,8 @@ export default function ProfilePage() {
               <TextField
                 autoComplete="family-name"
                 error={submitted && !isNonEmpty(form.lastName)}
-                helperText={submitted && !isNonEmpty(form.lastName) ? "Enter your last name." : undefined}
-                label="Last name"
+                helperText={submitted && !isNonEmpty(form.lastName) ? "Informe seu sobrenome." : undefined}
+                label="Sobrenome"
                 onChange={(event) =>
                   setForm((current) => ({ ...current, lastName: event.target.value }))
                 }
@@ -132,7 +132,7 @@ export default function ProfilePage() {
                   type="submit"
                   variant="contained"
                 >
-                  {saving ? "Saving" : "Save profile"}
+                  {saving ? "Salvando" : "Salvar perfil"}
                 </Button>
                 <Button
                   component={RouterLink}
@@ -140,15 +140,15 @@ export default function ProfilePage() {
                   to="/change-password"
                   variant="text"
                 >
-                  Change password
+                  Alterar senha
                 </Button>
               </Stack>
             </Stack>
 
             <Typography color="text.secondary">
-              Need a different account?{" "}
+              Precisa usar outra conta?{" "}
               <Link component={RouterLink} to="/login">
-                Go to sign in
+                Ir para entrada
               </Link>
             </Typography>
           </Stack>

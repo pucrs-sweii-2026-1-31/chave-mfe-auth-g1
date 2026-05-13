@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateProfile = useCallback(
     async (payload: UpdateProfilePayload) => {
       if (!accessToken) {
-        throw new Error("Authentication required");
+        throw new Error("Autenticação obrigatória.");
       }
 
       setUser(await updateProfileRequest(accessToken, payload));

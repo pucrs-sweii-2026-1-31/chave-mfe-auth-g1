@@ -61,7 +61,7 @@ describe("AuthApp", () => {
 
     renderAuthApp("/profile");
 
-    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
   });
 
   it("logs in and sends credentials-supported API requests", async () => {
@@ -80,11 +80,11 @@ describe("AuthApp", () => {
 
     renderAuthApp("/login");
 
-    await userEvent.type(screen.getByRole("textbox", { name: /email/i }), "maria@example.com");
-    await userEvent.type(screen.getByLabelText(/password/i, { selector: "input" }), "Strong123");
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await userEvent.type(screen.getByRole("textbox", { name: /e-mail/i }), "maria@example.com");
+    await userEvent.type(screen.getByLabelText(/senha/i, { selector: "input" }), "Strong123");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
 
-    expect(await screen.findByRole("heading", { name: "Account" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Conta" })).toBeInTheDocument();
     expect(screen.getByText("maria@example.com")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "http://localhost:3001/auth/login",
@@ -111,13 +111,13 @@ describe("AuthApp", () => {
 
     renderAuthApp("/register");
 
-    await userEvent.type(screen.getByRole("textbox", { name: "First name" }), "Maria");
-    await userEvent.type(screen.getByRole("textbox", { name: "Last name" }), "Silva");
-    await userEvent.type(screen.getByRole("textbox", { name: "Email" }), "maria@example.com");
-    await userEvent.type(screen.getByLabelText(/password/i, { selector: "input" }), "Strong123");
-    await userEvent.click(screen.getByRole("button", { name: "Create account" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Nome" }), "Maria");
+    await userEvent.type(screen.getByRole("textbox", { name: "Sobrenome" }), "Silva");
+    await userEvent.type(screen.getByRole("textbox", { name: "E-mail" }), "maria@example.com");
+    await userEvent.type(screen.getByLabelText(/senha/i, { selector: "input" }), "Strong123");
+    await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
 
-    expect(await screen.findByRole("heading", { name: "Account" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Conta" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "http://localhost:3001/auth/register",
       expect.objectContaining({
@@ -137,7 +137,7 @@ describe("AuthApp", () => {
 
     renderAuthApp("/profile");
 
-    expect(await screen.findByRole("heading", { name: "Account" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Conta" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("Maria")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Silva")).toBeInTheDocument();
   });
@@ -161,13 +161,13 @@ describe("AuthApp", () => {
 
     renderAuthApp("/profile");
 
-    await screen.findByRole("heading", { name: "Account" });
-    const lastNameInput = screen.getByRole("textbox", { name: /last name/i });
+    await screen.findByRole("heading", { name: "Conta" });
+    const lastNameInput = screen.getByRole("textbox", { name: /sobrenome/i });
     await userEvent.clear(lastNameInput);
     await userEvent.type(lastNameInput, "Souza");
-    await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar perfil" }));
 
-    expect(await screen.findByText("Profile updated")).toBeInTheDocument();
+    expect(await screen.findByText("Perfil atualizado.")).toBeInTheDocument();
     expect(getJsonRequestBody(fetchMock, "/users/me")).toEqual({ name: "Maria Souza" });
   });
 
@@ -187,10 +187,10 @@ describe("AuthApp", () => {
 
     renderAuthApp("/profile");
 
-    await screen.findByRole("heading", { name: "Account" });
-    await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await screen.findByRole("heading", { name: "Conta" });
+    await userEvent.click(screen.getByRole("button", { name: "Sair" }));
 
-    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Entrar" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "http://localhost:3001/auth/logout",
       expect.objectContaining({
@@ -219,11 +219,11 @@ describe("AuthApp", () => {
 
     renderAuthApp("/forgot-password");
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Email" }), "maria@example.com");
-    await userEvent.click(screen.getByRole("button", { name: "Send reset link" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "E-mail" }), "maria@example.com");
+    await userEvent.click(screen.getByRole("button", { name: "Enviar link" }));
 
     expect(
-      await screen.findByText("If this account exists, a reset link was generated."),
+      await screen.findByText("Se esta conta existir, um link de redefinição foi gerado."),
     ).toBeInTheDocument();
     expect(screen.getByText("http://localhost:4001/reset-password?token=reset-token")).toBeInTheDocument();
   });
@@ -235,7 +235,7 @@ describe("AuthApp", () => {
       }
 
       if (url.endsWith("/auth/reset-password")) {
-        return jsonResponse({ message: "Password reset successfully" });
+        return Promise.resolve(new Response(null, { status: 204 }));
       }
 
       return Promise.reject(new Error(`Unexpected request: ${url}`));
@@ -244,11 +244,42 @@ describe("AuthApp", () => {
 
     renderAuthApp("/reset-password?token=reset-token");
 
-    await userEvent.type(screen.getByLabelText(/new password/i, { selector: "input" }), "NewStrong123");
-    await userEvent.click(screen.getByRole("button", { name: "Update password" }));
+    await userEvent.type(screen.getByLabelText(/nova senha/i, { selector: "input" }), "NewStrong123");
+    await userEvent.click(screen.getByRole("button", { name: "Atualizar senha" }));
 
     await waitFor(() => {
-      expect(screen.getByText("Password reset successfully")).toBeInTheDocument();
+      expect(screen.getByText("Senha redefinida com sucesso.")).toBeInTheDocument();
     });
+  });
+
+  it("supports the change password flow with no-content backend responses", async () => {
+    const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith("/auth/refresh")) {
+        return jsonResponse(authResponse);
+      }
+
+      if (url.endsWith("/auth/change-password")) {
+        return Promise.resolve(new Response(null, { status: 204 }));
+      }
+
+      return Promise.reject(new Error(`Unexpected request: ${url}`));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderAuthApp("/change-password");
+
+    await screen.findByRole("heading", { name: "Alterar senha" });
+    await userEvent.type(screen.getByLabelText(/senha atual/i, { selector: "input" }), "Strong123");
+    await userEvent.type(screen.getByLabelText(/nova senha/i, { selector: "input" }), "NewStrong123");
+    await userEvent.click(screen.getByRole("button", { name: "Alterar senha" }));
+
+    expect(await screen.findByText("Senha alterada com sucesso.")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://localhost:3001/auth/change-password",
+      expect.objectContaining({
+        credentials: "include",
+        method: "POST",
+      }),
+    );
   });
 });
